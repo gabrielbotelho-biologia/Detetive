@@ -74,23 +74,38 @@ canvas{width:100%;aspect-ratio:1;display:block;border-radius:16px;cursor:pointer
 .a-mail{animation:fall 1s cubic-bezier(.3,1.5,.5,1) both}@keyframes fall{from{transform:translateY(-60vh) rotate(-30deg)}}
 .a-lab{animation:zoom 1.2s ease both}@keyframes zoom{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){#bonus *{animation:none!important}}
+#sugov{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#2a0f1fcc,#000e 70%);cursor:pointer;animation:fin .5s both;overflow:hidden}
+@keyframes fin{from{opacity:0}}
+#sugov.out{transition:opacity .6s;opacity:0}
+#sugov .spot{position:absolute;left:50%;top:-10%;width:70vmin;height:120vh;background:linear-gradient(#fff3c42a,transparent 80%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);transform-origin:50% 0;animation:sway 4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes sway{from{transform:translateX(-50%) rotate(-7deg)}to{transform:translateX(-50%) rotate(7deg)}}
+#sugov .sgw{position:relative;text-align:center;padding:16px}
+.sgn{font:700 clamp(1.3rem,4vw,2.2rem) 'Cinzel Decorative',serif;color:#f6e7bd;text-shadow:0 0 24px #e9b949aa;margin:0 0 18px;animation:pop .6s both}
+.sgc{display:flex;gap:clamp(8px,3vw,28px);justify-content:center;perspective:800px}
+.sgk{display:flex;flex-direction:column;align-items:center;gap:6px;animation:flipin .8s cubic-bezier(.2,1.4,.4,1) both}
+.sgk span{font:700 clamp(1rem,3vw,1.5rem) 'Cinzel Decorative',serif;color:var(--gold);text-shadow:0 2px 6px #000}
+.sgk .cd{width:clamp(84px,24vw,130px);font-size:clamp(11px,2.6vw,14px);background:#1b1030;box-shadow:0 0 30px #e9b94955,0 12px 30px #000}
+@keyframes flipin{from{transform:rotateY(100deg) translateY(-40px) scale(.6);opacity:0}}
+.sgr{margin:22px 0 0;font:600 clamp(1.1rem,3.5vw,1.6rem) Spectral,serif;color:#ff7aa2;text-shadow:0 0 16px #ff2f7a88;animation:pop .6s both}
+.sgr.none{color:#9fe3ff;text-shadow:0 0 16px #2fd8ff88}
+@media(prefers-reduced-motion:reduce){#sugov *{animation:none!important}}
 </style></head><body>
 <div id="menu" class="center"><div>
 <h1>Detetive</h1><p style="color:var(--ink)">Um crime aconteceu na cidade. Descubra quem, com o quê e onde.</p>
 <div class="glass" style="max-width:420px;margin:auto">
 <input id="nm" placeholder="Seu nome" maxlength="16"><br>
-<button onclick="startLocal()">Jogar local</button><button onclick="host()">Criar sala online</button><br>
+<button class="alt hide" id="contL" onclick="resumeLocal()">Continuar partida local</button><button onclick="startLocal()">Jogar local</button><button onclick="host()">Criar sala online</button><br>
 <input id="code" placeholder="Código da sala" maxlength="5" style="width:150px;text-transform:uppercase"><button class="alt" onclick="join()">Entrar na sala</button>
 </div><button class="alt" onclick="music()" style="margin-top:14px">♫ Música</button></div></div>
 <div id="lobby" class="center hide"><div class="glass" style="min-width:320px;max-width:600px">
 <h2 id="lbT" style="font-family:'Cinzel Decorative'"></h2><div id="lbP"></div>
-<div id="lbAdd"><input id="nm2" placeholder="Nome do jogador" maxlength="16"><button class="alt" onclick="act({t:'add',n:$('nm2').value||'Jogador'});$('nm2').value=''">Adicionar</button></div>
-<div class="rules" id="lbR"></div><button id="lbGo" onclick="act({t:'start'})">Começar investigação</button></div></div>
+<div id="lbAdd"><input id="nm2" placeholder="Nome do jogador" maxlength="16"><button class="alt" onclick="act({t:'add',n:$('nm2').value||'Jogador '+(S.players.length+1)});$('nm2').value=''">Adicionar</button></div>
+<div class="rules" id="lbR"></div><button id="lbGo" onclick="act({t:'start'})">Começar investigação</button><button class="alt" onclick="backM()">Voltar ao menu</button></div></div>
 <div id="game" class="hide"><div class="glass" style="padding:10px"><canvas id="cv" width="960" height="960"></canvas></div>
 <div class="side"><div class="glass"><div class="who" id="turn"></div><div id="dice" style="margin-top:8px"></div><div id="acts"></div></div>
 <div class="glass"><button class="alt" id="hb" onclick="showHand=!showHand;render()">Mostrar minhas cartas</button><div class="cards" id="hand"></div></div>
 <div class="glass"><div class="notes" id="notes"></div></div>
-<div class="glass"><div id="log"></div><button class="alt" onclick="music()">♫ Música</button><button class="alt" onclick="sfxOn=!sfxOn;this.textContent=sfxOn?'🔊 Efeitos':'🔇 Efeitos'">🔊 Efeitos</button><button class="alt" onclick="modal(`<div class=rules>${$('rules').innerHTML}</div><button onclick=closeM()>Fechar</button>`)">Regras</button></div></div></div>
+<div class="glass"><div id="log"></div><button class="alt" onclick="music()">♫ Música</button><button class="alt" onclick="sfxOn=!sfxOn;this.textContent=sfxOn?'🔊 Efeitos':'🔇 Efeitos'">🔊 Efeitos</button><button class="alt" onclick="modal(`<div class=rules>${$('rules').innerHTML}</div><button onclick=closeM()>Fechar</button>`)">Regras</button><button class="alt" onclick="backM()">Menu principal</button></div></div></div>
 <template id="rules"><h4>Objetivo</h4><p>Descobrir quem matou o Sr. Carlos Fortuna, com qual arma e em qual local. Essas 3 cartas ficam escondidas no envelope do crime desde o início.</p>
 <h4>As cartas</h4><p><b>Suspeitos</b> (8): quem pode ser o assassino. <b>Armas</b> (8): o que pode ter sido usado. <b>Locais</b> (11): onde o crime pode ter acontecido.</p><p>As demais cartas são distribuídas entre os jogadores. Toda carta na sua mão é inocente: não faz parte do crime.</p>
 <h4>Na sua vez</h4><p>Role o dado e ande até esse número de casas (as casas possíveis acendem). Entre nos locais pelas portas douradas. Locais com 🗝 têm passagem secreta: você pode usá-la no lugar de rolar o dado (Prefeitura ↔ Estação de Trem, Hospital ↔ Mansão).</p>
@@ -109,7 +124,7 @@ const SECRET={1:9,9:1,3:5,5:3},STARTS=[[7,0],[16,0],[23,6],[23,12],[17,23],[7,23
 const im=a=>a.map(s=>{const i=new Image();i.onload=()=>S&&S.ph=='play'&&draw();i.src=s;return i}),PI=im(IMG.c),WI=im(IMG.w);
 const grid=[...Array(24)].map(()=>Array(24).fill(-1)),door={};
 RM.forEach((r,i)=>{for(let y=r[2];y<r[2]+r[4];y++)for(let x=r[1];x<r[1]+r[3];x++)grid[y][x]=i;r[5].forEach(d=>door[d]=i)});
-let S=null,mode='',myId=Math.random().toString(36).slice(2,9),cli,topic,notes={},showHand=false,lastRoll=0,lastShown='',AC,mg,musicOn=false;
+let S=null,mode='',myId=(()=>{const r=()=>Math.random().toString(36).slice(2,9);try{let v=sessionStorage.getItem('det-id');if(!v)sessionStorage.setItem('det-id',v=r());return v}catch(e){return r()}})(),cli,topic,notes={},showHand=false,lastRoll=0,lastShown='',AC,mg,musicOn=false;
 const cn=id=>id[0]=='s'?CH[+id.slice(1)][0]:id[0]=='w'?WP[+id.slice(1)]:RM[+id.slice(1)][0];
 const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const cur=()=>S.players[S.turn];
@@ -117,7 +132,7 @@ const me=()=>mode=='local'?S.turn:S.players.findIndex(p=>p.id==myId);
 const myTurn=()=>S.ph=='play'&&!S.winner&&(mode=='local'||cur().id==myId);
 const log=t=>S.log.unshift(t);
 function apply(a,from){const p=S.players;
- if(a.t=='add'){if(S.ph!='lobby'||p.length>=8)return;const used=p.map(q=>q.c);p.push({n:a.n.slice(0,16),id:from,c:[...Array(8).keys()].find(c=>!used.includes(c)),room:-1,pos:null,hand:[],out:false});return}
+ if(a.t=='add'){if(mode!='local'){const nm=(a.n||'').trim().toLowerCase(),ex=p.find(q=>q.id==from||q.n.trim().toLowerCase()==nm);if(ex){ex.id=from;if(S.ph=='play')log(ex.n+' voltou à investigação.');return}}if(S.ph!='lobby'||p.length>=8)return;const used=p.map(q=>q.c);p.push({n:a.n.slice(0,16),id:from,c:[...Array(8).keys()].find(c=>!used.includes(c)),room:-1,pos:null,hand:[],out:false});return}
  if(a.t=='start'){if(p.length<2||S.ph!='lobby')return;const r=k=>Math.random()*k|0;S.sol=['s'+r(8),'w'+r(8),'r'+r(11)];
   const deck=sh([...[...Array(8).keys()].map(i=>'s'+i),...[...Array(8).keys()].map(i=>'w'+i),...RM.map((_,i)=>'r'+i)].filter(c=>!S.sol.includes(c)));
   deck.forEach((c,i)=>p[i%p.length].hand.push(c));p.forEach(q=>q.pos=STARTS[q.c]);S.wpos=WP.map(()=>r(11));S.ph='play';S.st='roll';S.turn=0;log('A investigação começou.');return}
@@ -129,7 +144,7 @@ function apply(a,from){const p=S.players;
   if(a.r!=null&&R.rooms.has(a.r)){c.room=a.r;S.st='sug';log(c.n+' entrou em '+RM[a.r][0]+'.')}
   else if(R.cells.has(a.x+','+a.y)){c.room=-1;c.pos=[a.x,a.y];S.st='end';if(CLUE.some(k=>k[0]==a.x&&k[1]==a.y))clue()}}
  else if(a.t=='sug'&&S.st=='sug'){const r=c.room;S.wpos[a.w]=r;const v=p.find(q=>q.c==a.s);if(v)v.room=r;
-  log(c.n+' palpitou: '+CH[a.s][0]+', '+WP[a.w]+', '+RM[r][0]+'.');S.st='end';const sk=[];for(let k=1;k<p.length;k++){const j=(S.turn+k)%p.length,m=p[j].hand.filter(h=>h=='s'+a.s||h=='w'+a.w||h=='r'+r);if(m.length){S.ref={id:Date.now()+'',j,m};S.st='refute';log(p[j].n+' tem uma prova contra o palpite.');break}sk.push(j)}S.sugI={id:Date.now()+'x',cards:['s'+a.s,'w'+a.w,'r'+r],sk};if(S.st=='end')log('Ninguém conseguiu refutar!')}
+  log(c.n+' palpitou: '+CH[a.s][0]+', '+WP[a.w]+', '+RM[r][0]+'.');S.st='end';const sk=[];for(let k=1;k<p.length;k++){const j=(S.turn+k)%p.length,m=p[j].hand.filter(h=>h=='s'+a.s||h=='w'+a.w||h=='r'+r);if(m.length){S.ref={id:Date.now()+'',j,m};S.st='refute';log(p[j].n+' tem uma prova contra o palpite.');break}sk.push(j)}S.sugI={id:Date.now()+'x',cards:['s'+a.s,'w'+a.w,'r'+r],sk,n:c.n,ref:S.st=='refute'?p[S.ref.j].n:null};if(S.st=='end')log('Ninguém conseguiu refutar!')}
  else if(a.t=='acc'){if(['s'+a.s,'w'+a.w,'r'+a.r]+''==S.sol+''){S.winner=c.n;log(c.n+' resolveu o caso!')}
   else{c.out=true;const al0=p.filter(q=>!q.out);c.hand.forEach((h,i)=>al0[i%al0.length].hand.push(h));c.hand=[];log(c.n+' errou a acusação e está fora. Suas cartas foram redistribuídas.');const al=p.filter(q=>!q.out);if(al.length==1)S.winner=al[0].n;else next()}}
  else if(a.t=='taxi'&&S.st=='taxi'){c.room=a.r;S.st='sug';log(c.n+' pegou um táxi até '+RM[a.r][0]+'.')}
@@ -148,13 +163,13 @@ function startLocal(){mode='local';S=newS();act({t:'add',n:$('nm').value||'Jogad
 const newS=()=>({ph:'lobby',players:[],turn:0,log:[],dice:[1],rid:0,st:'',wpos:[],winner:null,last:null});
 function host(){mode='host';const code=[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');topic='detetive-br/'+code;S=newS();S.code=code;
  connect(()=>{cli.subscribe(topic+'/a');cli.on('message',(t,m)=>{const o=JSON.parse(m);apply(o.a,o.id);sync()});act({t:'add',n:$('nm').value||'Anfitrião'})})}
-function join(){const code=$('code').value.toUpperCase().trim();if(code.length<5)return alert('Digite o código da sala.');mode='client';topic='detetive-br/'+code;
+function join(){const code=$('code').value.toUpperCase().trim();if(code.length<5)return alert('Digite o código da sala.');{const hs=ls('det-host-'+code);if(hs){mode='host';topic='detetive-br/'+code;S=hs.S;notes=hs.notes||{};connect(()=>{cli.subscribe(topic+'/a');cli.on('message',(t,m)=>{const o=JSON.parse(m);apply(o.a,o.id);sync()});apply({t:'add',n:$('nm').value||'Anfitrião'},myId);sync()});return}}mode='client';topic='detetive-br/'+code;notes=ls('det-notes-'+topic)||{};
  connect(()=>{cli.subscribe(topic+'/s');cli.on('message',(t,m)=>{S=JSON.parse(m);render()});act({t:'add',n:$('nm').value||'Convidado'})})}
 const av=c=>`<img class="av" src="${IMG.c[c]||''}" style="border-color:${CH[c][1]}">`;
-function render(){if(!S)return;$('menu').classList.add('hide');const lob=S.ph=='lobby';$('lobby').classList.toggle('hide',!lob);$('game').classList.toggle('hide',lob);
+function render(){if(!S)return;save();$('menu').classList.add('hide');const lob=S.ph=='lobby';$('lobby').classList.toggle('hide',!lob);$('game').classList.toggle('hide',lob);
  if(lob){$('lbT').textContent=mode=='local'?'Jogadores':'Sala '+(S.code||topic.split('/')[1]);$('lbP').innerHTML=S.players.map(p=>`<div class="who" style="margin:6px">${av(p.c)}<span>${p.n}<br><small style="color:var(--ink)">${CH[p.c][0]}</small></span></div>`).join('');
   $('lbAdd').classList.toggle('hide',mode!='local');$('lbGo').classList.toggle('hide',mode=='client'||S.players.length<2);return}
- if(!introDone){introDone=true;if(S.log.length<=1&&!S.winner)intro()}draw();sounds();{const bid=S.bonus?S.bonus.id:'';if(lastBonus===null)lastBonus=bid;else if(bid&&bid!=lastBonus){lastBonus=bid;showBonus(S.bonus)}}const c=cur(),m=me(),mt=myTurn();
+ if(!introDone){introDone=true;if(S.log.length<=1&&!S.winner)intro()}draw();sounds();{const sid=S.sugI?S.sugI.id:'';if(lastSugShow===null)lastSugShow=sid;else if(sid&&sid!=lastSugShow){lastSugShow=sid;showSug(S.sugI)}}{const bid=S.bonus?S.bonus.id:'';if(lastBonus===null)lastBonus=bid;else if(bid&&bid!=lastBonus){lastBonus=bid;showBonus(S.bonus)}}const c=cur(),m=me(),mt=myTurn();
  $('turn').innerHTML=av(c.c)+`<div><b>${S.winner?'Fim de jogo':'Vez de '+c.n}</b><br><small style="color:var(--ink)">${CH[c.c][0]}</small></div>`;
  if(S.rid!=lastRoll){lastRoll=S.rid;rollAnim()}else if(!$('dice').innerHTML)dice(S.dice);
  let h='';if(mt){if(S.st=='roll')h+=`<button onclick="act({t:'roll',d:[1+Math.random()*6|0]})">Rolar dado</button>`+(SECRET[c.room]!=null?`<button class="alt" onclick="act({t:'pass'})">Passagem para ${RM[SECRET[c.room]][0]}</button>`:'');
@@ -163,7 +178,7 @@ function render(){if(!S)return;$('menu').classList.add('hide');const lob=S.ph=='
   if(S.st=='refute')h+=`<p>Aguardando ${S.players[S.ref.j].n} mostrar uma prova…</p>`;
   if(S.st=='sug')h+=`<button onclick="sugM()">Fazer sugestão</button>`;
   if(S.st=='end'||S.st=='sug')h+=`<button class="alt" onclick="act({t:'end'})">Encerrar vez</button>`;h+=`<button class="red" onclick="accM()">Acusar</button>`}
- $('acts').innerHTML=h;const loc=mode=='local';$('hb').classList.toggle('hide',!loc);const vis=!loc||showHand;
+ if(mode=='client'&&m<0)h='<p>Você está só assistindo. Para voltar ao seu detetive, saia e entre de novo com o mesmo nome.</p>';$('acts').innerHTML=h;const loc=mode=='local';$('hb').classList.toggle('hide',!loc);const vis=!loc||showHand;
  $('hand').innerHTML=vis&&m>=0?S.players[m].hand.map(card).join(''):'';
  const keys=loc?S.players.map((_,i)=>i):[0];keys.forEach(k=>notes[k]=notes[k]||{});
  if(S.sugI&&S.sugI.id!=lastSug){lastSug=S.sugI.id;keys.forEach(k=>S.sugI.sk.forEach(j=>S.sugI.cards.forEach(c=>{if(!notes[k][c+'|'+j])notes[k][c+'|'+j]=2})))}
@@ -213,6 +228,18 @@ function cyc(nk,k,n){notes[nk][k]=((notes[nk][k]||0)+1)%n;render()}
 const BON=[['👁','a-eye','Testemunha!','Uma testemunha mostra uma carta do próximo detetive.'],['✉️','a-mail','Denúncia anônima!','Uma carta de um detetive sorteado é revelada.'],['🚕','a-taxi','Táxi!','Vá para qualquer local e faça um palpite.'],['🎲','a-roll','Jogue de novo!','Role o dado mais uma vez.'],['🔬','a-lab','Perícia!','O laudo revela uma arma inocente.']];
 let lastBonus=null;
 function showBonus(b){const[ic,an,t,d]=BON[b.k];document.getElementById('bonus')?.remove();const o=document.createElement('div');o.id='bonus';o.innerHTML=`<div class="rays"></div><div class="bx glass"><div class="ic ${an}">${ic}</div><h2>${t}</h2><p><b>${b.n}</b> achou uma pista. ${d}</p></div>`;document.body.appendChild(o);if(b.k==2)sfx('horn');if(b.k==3)setTimeout(()=>sfx('roll'),300);setTimeout(()=>o.classList.add('out'),2700);setTimeout(()=>o.remove(),3300)}
+const ls=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+function save(){try{if(mode=='local'){if(S.winner)localStorage.removeItem('det-local');else localStorage.setItem('det-local',JSON.stringify({S,notes}))}
+ else if(mode=='host'){if(S.winner)localStorage.removeItem('det-host-'+S.code);else localStorage.setItem('det-host-'+S.code,JSON.stringify({S,notes}))}
+ else if(mode=='client')localStorage.setItem('det-notes-'+topic,JSON.stringify(notes))}catch(e){}}
+function menuState(){$('contL').classList.toggle('hide',!ls('det-local'))}
+function resumeLocal(){const o=ls('det-local');if(!o)return;mode='local';S=o.S;notes=o.notes||{};render()}
+function backM(){const code=S.code||(topic||'').split('/')[1];modal(`<h3>Voltar ao menu?</h3><p>${mode=='local'?'A partida fica salva neste aparelho. Use “Continuar partida local” para retomar.':`Para voltar, entre na sala <b>${code}</b> ${mode=='host'?'por este aparelho':'com o mesmo nome'}.`}</p>${mode=='host'?'<p><small>Enquanto você estiver fora, a partida fica pausada para os outros detetives.</small></p>':''}<button onclick="toMenu()">Sair para o menu</button><button class="alt" onclick="closeM()">Continuar jogando</button>`)}
+function toMenu(){save();if(cli){try{cli.end(true)}catch(e){}cli=null}S=null;mode='';introDone=false;outroDone=false;seenLog=-1;prevPos=[];lastBonus=null;lastSugShow=null;lastRoll=0;view={x:0,y:0,s:24};$('dice').innerHTML='';closeM();endCine();['lobby','game'].forEach(i=>$(i).classList.add('hide'));$('menu').classList.remove('hide');menuState()}
+let lastSugShow=null;
+function showSug(si){document.getElementById('sugov')?.remove();const o=document.createElement('div');o.id='sugov';o.title='Toque para fechar';o.onclick=()=>o.remove();
+ o.innerHTML=`<div class="spot"></div><div class="sgw"><p class="sgn">${si.n} faz um palpite…</p><div class="sgc">${si.cards.map((id,k)=>`<div class="sgk" style="animation-delay:${.6+k*.75}s"><span>${['Foi','com','em'][k]}</span>${card(id)}</div>`).join('')}</div><p class="sgr ${si.ref?'':'none'}" style="animation-delay:3.1s">${si.ref?si.ref+' tem uma prova contra o palpite!':'Ninguém conseguiu refutar!'}</p></div>`;
+ document.body.appendChild(o);si.cards.forEach((_,k)=>setTimeout(()=>sfx('card'),600+k*750));if(si.ref)setTimeout(()=>sfx('stamp'),3100);setTimeout(()=>o.classList.add('out'),5800);setTimeout(()=>o.remove(),6400)}
 const PIPS=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
 function dice(d,cls=''){$('dice').innerHTML=d.map(v=>`<div class="die ${cls}">${[...Array(9).keys()].map(k=>`<i class="${PIPS[v-1].includes(k)?'on':''}"></i>`).join('')}</div>`).join('')}
 function rollAnim(){dice(S.dice,'roll');let n=0;const t=setInterval(()=>{[...$('dice').children].forEach((el,j)=>[...el.children].forEach((p,k)=>p.className=PIPS[n<9?Math.random()*6|0:S.dice[j]-1].includes(k)?'on':''));if(++n>9)clearInterval(t)},85);blip()}
@@ -274,7 +301,7 @@ const SM=[[/entrou em|táxi até/,'door'],[/passagem secreta/,'secret'],[/palpit
 function sounds(){const L=S.log.length;if(seenLog<0)seenLog=L;S.log.slice(0,L-seenLog).forEach(t=>SM.forEach(([r,n])=>r.test(t)&&sfx(n)));seenLog=L;
  S.players.forEach((p,i)=>{const q=prevPos[i];if(q&&p.room<0&&q.room<0&&q.pos+''!=p.pos+'')steps(Math.min(8,Math.abs(p.pos[0]-q.pos[0])+Math.abs(p.pos[1]-q.pos[1])));else if(q&&p.room<0&&q.room>=0)steps(3)});prevPos=S.players.map(p=>({room:p.room,pos:p.pos}))}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');const isM=/music\(\)/.test(b?.getAttribute('onclick')||'');if(!AC){initAC();if(!isM)music()}else AC.resume();if(b)sfx('click')});
-$('lbR').innerHTML=$('rules').innerHTML;
+$('lbR').innerHTML=$('rules').innerHTML;menuState();
 let skip=false,introDone=false,outroDone=false;
 const wait=ms=>new Promise(r=>setTimeout(r,skip?0:ms));
 async function say(t,ms=2200){const e=$('ctext');e.style.opacity=0;await wait(600);e.innerHTML=t;e.style.opacity=1;await wait(ms)}
